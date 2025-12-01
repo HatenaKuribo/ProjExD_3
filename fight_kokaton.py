@@ -172,6 +172,7 @@ def main():
                 # ビームと爆弾が衝突した時に、BeamインスタンスとBombインスタンスを消滅させる
                     beam = None
                     bomb = None
+                    bird.change_img(6,screen)
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
