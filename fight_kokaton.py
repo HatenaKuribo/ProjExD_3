@@ -166,6 +166,34 @@ class Score:
         screen.blit(self.img, [self.yoko, self.tate])
 
 
+class Explosion:
+    """
+    爆発エフェクトに関するクラス
+    """
+    def __init__(self,bomb: "Bomb"):
+        """
+        爆発エフェクトを表示するSurfaceを作成
+        引数:なし
+        """
+        self.img = pg.image.load("fig/explosion.gif")
+        self.revimg = pg.transform.flip(self.img, True, True)
+        self.imgs = [self.img, self.revimg]
+        self.yoko, self.tate = bomb.rct.center
+        self.life = 10
+    
+    def update(self, screen: pg.Surface):
+        """
+        爆発演出の表示
+        引数 screen: 画像Surface
+        """
+        self.life -= 1
+        if self.life > 0:
+            self.img = self.imgs[self.life % 2]
+            self.rct = self.img.get_rect()
+            self.rct.center = (self.yoko, self.tate)
+            screen.blit(self.img, self.rct)
+
+
 
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
@@ -175,6 +203,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     beams = []
     beam = None  # ゲーム初期化時にはビームは存在しない
+    explosions = []
     clock = pg.time.Clock()
     score = Score()
     tmr = 0
@@ -208,6 +237,7 @@ def main():
                         if beam.rct.colliderect(bomb.rct):
                         # ビームと爆弾が衝突した時に、BeamインスタンスとBombインスタンスを消滅させる
                             beams[j] = None
+                            explosions.append(Explosion(bomb))
                             bombs[i] = None
                             bird.change_img(6,screen)
                             score.txt += 1
@@ -221,6 +251,9 @@ def main():
         bombs = [bomb for bomb in bombs if bomb is not None]
         for bomb in bombs:
             bomb.update(screen)
+        explosions = [explosion for explosion in explosions if explosion.life > 0]
+        for explosion in explosions:
+            explosion.update(screen)
         score.update(screen)
         pg.display.update()
         tmr += 1
