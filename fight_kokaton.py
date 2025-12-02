@@ -1,3 +1,4 @@
+import math
 import os
 import random
 import sys
@@ -54,6 +55,7 @@ class Bird:
         引数 xy：こうかとん画像の初期位置座標タプル
         """
         self.img = __class__.imgs[(+5, 0)]
+        self.dire = (+5, 0)
         self.rct: pg.Rect = self.img.get_rect()
         self.rct.center = xy
 
@@ -81,7 +83,8 @@ class Bird:
         if check_bound(self.rct) != (True, True):
             self.rct.move_ip(-sum_mv[0], -sum_mv[1])
         if not (sum_mv[0] == 0 and sum_mv[1] == 0):
-            self.img = __class__.imgs[tuple(sum_mv)]
+            self.dire = tuple(sum_mv)
+            self.img = __class__.imgs[self.dire]
         screen.blit(self.img, self.rct)
 
 class Beam:
@@ -95,10 +98,13 @@ class Beam:
         引数 bird：ビームを放つこうかとん（Birdインスタンス）
         """
         self.img = pg.image.load(f"fig/beam.png")
+        self.vx, self.vy = bird.dire
+        if (self.vx, self.vy) == (0, 0):
+            self.vx, self.vy = (5, 0)
+        self.img = pg.transform.rotozoom(self.img,math.degrees(math.atan2(-self.vy, self.vx)), 1.0)
         self.rct: pg.Rect = self.img.get_rect()
-        self.rct.centery = bird.rct.centery
-        self.rct.left = bird.rct.right
-        self.vx, self.vy = +5, 0
+        self.rct.centery = bird.rct.centery + bird.rct.height *  self.vy / 5
+        self.rct.centerx = bird.rct.centerx + bird.rct.width * self.vx / 5
 
     def update(self, screen: pg.Surface):
         """
