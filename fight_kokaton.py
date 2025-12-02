@@ -141,6 +141,32 @@ class Bomb:
         screen.blit(self.img, self.rct)
 
 
+class Score:
+    """
+    スコア表示に関するクラス
+    """
+    def __init__(self):
+        """
+        スコアを表示する文字列Surface生成
+        引数:なし
+        """
+        self.fonto = pg.font.SysFont("hgp創英角ﾎﾟｯﾌﾟ体", 30)
+        self.img = self.fonto.render("スコア:0", True, (0, 0, 255))
+        self.yoko = 100
+        self.tate = HEIGHT - 50
+        self.txt = 0
+    
+    def update(self,screen: pg.Surface):
+        """
+        スコアを中心座標に基づき表示する
+        スコアを動的に表示する
+        引数 screen: 画像surface
+        """
+        self.img = self.fonto.render(f"スコア:{self.txt}", True, (0, 0, 255))
+        screen.blit(self.img, [self.yoko, self.tate])
+
+
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -149,6 +175,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     beam = None  # ゲーム初期化時にはビームは存在しない
     clock = pg.time.Clock()
+    score = Score()
     tmr = 0
     while True:
         for event in pg.event.get():
@@ -180,6 +207,7 @@ def main():
                         beam = None
                         bombs[i] = None
                         bird.change_img(6,screen)
+                        score.txt += 1
                         break
 
         key_lst = pg.key.get_pressed()
@@ -189,6 +217,7 @@ def main():
         bombs = [bomb for bomb in bombs if bomb is not None]
         for bomb in bombs:
             bomb.update(screen)
+        score.update(screen)
         pg.display.update()
         tmr += 1
         clock.tick(50)
