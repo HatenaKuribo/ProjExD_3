@@ -160,7 +160,7 @@ class Score:
         self.img = self.fonto.render("スコア:0", True, (0, 0, 255))
         self.yoko = 100
         self.tate = HEIGHT - 50
-        self.txt = 0
+        self.score = 0
     
     def update(self,screen: pg.Surface):
         """
@@ -168,7 +168,7 @@ class Score:
         スコアを動的に表示する
         引数 screen: 画像surface
         """
-        self.img = self.fonto.render(f"スコア:{self.txt}", True, (0, 0, 255))
+        self.img = self.fonto.render(f"スコア:{self.score}", True, (0, 0, 255))
         screen.blit(self.img, [self.yoko, self.tate])
 
 
@@ -246,7 +246,7 @@ def main():
                             explosions.append(Explosion(bomb))
                             bombs[i] = None
                             bird.change_img(6,screen)
-                            score.txt += 1
+                            score.score += 1
                             break
 
         key_lst = pg.key.get_pressed()
